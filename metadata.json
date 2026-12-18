@@ -1,0 +1,6 @@
+{
+  "name": "Classic — Fast Food & Shiro House ERP",
+  "description": "Manage menu items, live price updates, unpaid customer tabs, kitchen stock, and daily expenses for Classic Fast Food & Shiro House.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

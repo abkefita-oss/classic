@@ -1,0 +1,465 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated shop owner or manager profile for Classic ERP.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Display name of the shop manager."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Verified email address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Account creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Account update server timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Generalized default settings for Classic Fast Food & Shiro House.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the store owner."
+        },
+        "storeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Food house name."
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Food house subtitle or descriptor."
+        },
+        "currencyCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "description": "ISO or local currency code (e.g., ETB, USD)."
+        },
+        "currencySymbol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 6,
+          "description": "Currency symbol or abbreviation (e.g., Br, $)."
+        },
+        "taxRate": {
+          "type": "number",
+          "description": "Default tax/VAT percentage (0-100)."
+        },
+        "serviceChargeRate": {
+          "type": "number",
+          "description": "Default service charge percentage (0-100)."
+        },
+        "defaultCategories": {
+          "type": "array",
+          "description": "Generalized list of food categories (max 12)."
+        },
+        "receiptNote": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Default note printed or shown on orders."
+        },
+        "starterSeeded": {
+          "type": "boolean",
+          "description": "Whether initial starter items have been loaded."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modified server timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "storeName",
+        "tagline",
+        "currencyCode",
+        "currencySymbol",
+        "taxRate",
+        "serviceChargeRate",
+        "defaultCategories",
+        "receiptNote",
+        "starterSeeded",
+        "updatedAt"
+      ]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Food or beverage item with dynamic pricing and kitchen station.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the store owner."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Dish or drink name."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Menu category."
+        },
+        "price": {
+          "type": "number",
+          "description": "Selling price per unit."
+        },
+        "costPrice": {
+          "type": "number",
+          "description": "Estimated ingredient/preparation cost per unit."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Serving unit (e.g., Plate, Portion, Glass)."
+        },
+        "station": {
+          "type": "string",
+          "enum": ["Shiro Kitchen", "Grill & Fry", "Beverage Bar", "Counter"],
+          "description": "Preparation station."
+        },
+        "available": {
+          "type": "boolean",
+          "description": "Whether the item is currently available to order."
+        },
+        "imageKey": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional visual asset key."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last price or detail update server timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "category",
+        "price",
+        "costPrice",
+        "unit",
+        "station",
+        "available",
+        "imageKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order, receipt, and unpaid balance tracking record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the store owner."
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Human-readable ticket number."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Customer name or tab label."
+        },
+        "orderType": {
+          "type": "string",
+          "enum": ["Dine-In", "Takeaway", "Delivery", "Credit Tab"],
+          "description": "Service channel."
+        },
+        "tableNumber": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Optional table identifier."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of ordered line items (1-30)."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Pre-tax line items total."
+        },
+        "taxAmount": {
+          "type": "number",
+          "description": "Applied tax and service charges."
+        },
+        "discountAmount": {
+          "type": "number",
+          "description": "Applied discount amount."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Final total bill."
+        },
+        "paidAmount": {
+          "type": "number",
+          "description": "Amount collected so far."
+        },
+        "unpaidAmount": {
+          "type": "number",
+          "description": "Remaining unpaid balance."
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["unpaid", "partial", "paid", "void"],
+          "description": "Settlement status of the order."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["Cash", "Telebirr", "CBE", "Mobile Money", "Card", "Tab / Pending"],
+          "description": "Payment channel used."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 250,
+          "description": "Kitchen or billing notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Order creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "orderNumber",
+        "customerName",
+        "orderType",
+        "tableNumber",
+        "items",
+        "subtotal",
+        "taxAmount",
+        "discountAmount",
+        "totalAmount",
+        "paidAmount",
+        "unpaidAmount",
+        "paymentStatus",
+        "paymentMethod",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Kitchen pantry and ingredient stock item.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the store owner."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Ingredient or supply name."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Stock category."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Current stock level."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Measurement unit (kg, pcs, L, crates)."
+        },
+        "minThreshold": {
+          "type": "number",
+          "description": "Low-stock alert threshold."
+        },
+        "unitCost": {
+          "type": "number",
+          "description": "Purchase cost per unit."
+        },
+        "supplier": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional supplier name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last stock update server timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "category",
+        "quantity",
+        "unit",
+        "minThreshold",
+        "unitCost",
+        "supplier",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Daily operational expense entry for the food house.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the store owner."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Expense description."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Ingredients",
+            "Gas & Fuel",
+            "Utilities",
+            "Staff",
+            "Packaging",
+            "Maintenance",
+            "Other"
+          ],
+          "description": "Expense classification."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Expense amount."
+        },
+        "paidBy": {
+          "type": "string",
+          "enum": ["Cash", "Telebirr", "CBE", "Mobile Money", "Bank / Card"],
+          "description": "Payment method used."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 250,
+          "description": "Optional receipt notes."
+        },
+        "expenseDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "description": "ISO date string (YYYY-MM-DD)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update server timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "category",
+        "amount",
+        "paidBy",
+        "notes",
+        "expenseDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner profile document isolating tenant data and PII."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Generalized default configuration for the food house."
+    },
+    "/users/{userId}/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Food & shiro menu items with live prices and availability."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer bills, paid orders, and unpaid credit tabs."
+    },
+    "/users/{userId}/inventory/{stockId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Kitchen pantry stock and reorder thresholds."
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Daily operational cashbook expenses."
+    }
+  }
+}

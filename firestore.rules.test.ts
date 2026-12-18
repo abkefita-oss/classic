@@ -1,0 +1,97 @@
+/**
+ * Security Rules Verification Suite (Dirty Dozen Adversarial Payloads)
+ * Intended for verification against Firebase Rules Emulator when running locally.
+ */
+export const dirtyDozenPayloads = [
+  {
+    name: '1. Unauthenticated Write',
+    path: '/users/userA/menuItems/item1',
+    auth: null,
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '2. Unverified Email Spoof',
+    path: '/users/userA/menuItems/item1',
+    auth: { uid: 'userA', token: { email: 'sentab46@gmail.com', email_verified: false } },
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '3. Cross-Tenant Read',
+    path: '/users/userB/orders/order1',
+    auth: { uid: 'userA', token: { email: 'other@example.com', email_verified: true } },
+    operation: 'get',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '4. Cross-Tenant List',
+    path: '/users/userB/menuItems',
+    auth: { uid: 'userA', token: { email: 'other@example.com', email_verified: true } },
+    operation: 'list',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '5. Identity Spoofing on Create',
+    path: '/users/userA/menuItems/item1',
+    auth: { uid: 'userA', token: { email: 'a@example.com', email_verified: true } },
+    data: { ownerId: 'userB', name: 'Tegamino Shiro' },
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '6. Shadow Field Injection',
+    path: '/users/userA/menuItems/item1',
+    auth: { uid: 'userA', token: { email: 'a@example.com', email_verified: true } },
+    data: { ownerId: 'userA', name: 'Burger', isAdmin: true },
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '7. Resource Poisoning (Oversized ID)',
+    path: `/users/userA/menuItems/${'a'.repeat(150)}`,
+    auth: { uid: 'userA', token: { email: 'a@example.com', email_verified: true } },
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '8. Resource Poisoning (Oversized Name String)',
+    path: '/users/userA/menuItems/item1',
+    auth: { uid: 'userA', token: { email: 'a@example.com', email_verified: true } },
+    data: { ownerId: 'userA', name: 'x'.repeat(200) },
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '9. Value Poisoning on Update',
+    path: '/users/userA/menuItems/item1',
+    auth: { uid: 'userA', token: { email: 'a@example.com', email_verified: true } },
+    data: { price: -50 },
+    operation: 'update',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. Immutable Field Tampering',
+    path: '/users/userA/orders/order1',
+    auth: { uid: 'userA', token: { email: 'a@example.com', email_verified: true } },
+    data: { ownerId: 'userC' },
+    operation: 'update',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. Terminal State Bypass',
+    path: '/users/userA/orders/paidOrder',
+    auth: { uid: 'userA', token: { email: 'a@example.com', email_verified: true } },
+    data: { paymentStatus: 'unpaid' },
+    operation: 'update',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. Timestamp Forgery',
+    path: '/users/userA/expenses/exp1',
+    auth: { uid: 'userA', token: { email: 'a@example.com', email_verified: true } },
+    data: { createdAt: '2020-01-01T00:00:00Z' },
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+  },
+];
